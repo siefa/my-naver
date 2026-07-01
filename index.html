@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naver - твой личный портал</title>
+    <style>
+        /* ===== ГЛОБАЛЬНЫЕ СТИЛИ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Malgun Gothic', Arial, sans-serif;
+            background: #f0f2f5;
+            height: 100vh;
+            overflow: hidden;
+            transition: background 0.3s, color 0.3s;
+            user-select: none;
+        }
+
+        body.dark {
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        /* ===== ВЕРХНЯЯ ПАНЕЛЬ ===== */
+        #taskbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            background: #03c75a;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 10000;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s;
+        }
+
+        body.dark #taskbar {
+            background: #028a4b;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            margin-right: 30px;
+            letter-spacing: -1px;
+            cursor: pointer;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo span {
+            font-weight: 300;
+        }
+
+        .taskbar-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 6px;
+            margin-right: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+            font-weight: 500;
+        }
+
+        .taskbar-btn:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .taskbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #themeToggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+
+        #themeToggle:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .clock {
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+
+        /* ===== РАБОЧИЙ СТОЛ ===== */
+        #desktop {
+            margin-top: 48px;
+            height: calc(100vh - 48px);
+            position: relative;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        /* ===== ОКНА ===== */
+        .window {
+            position: absolute;
+            min-width: 320px;
+            min-height: 200px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            display: none;
+            transition: box-shadow 0.3s;
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        body.dark .window {
+            background: #2d2d2d;
+            border-color: #444;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        .window.active {
+            display: block;
+            z-index: 1000;
+        }
+
+        .window-header {
+            background: #f8f9fa;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            border-bottom: 1px solid #e9ecef;
+            transition: background 0.3s;
+        }
+
+        body.dark .window-header {
+            background: #3a3a3a;
+            border-bottom-color: #444;
+        }
+
+        .window-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+
+        body.dark .window-title {
+            color: #e0e0e0;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .window-controls button {
+            background: none;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            color: #666;
+        }
+
+        .window-controls button:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark .window-controls button {
+            color: #aaa;
+        }
+
+        body.dark .window-controls button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .window-controls .close-btn:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        .window-body {
+            padding: 16px;
+            max-height: 500px;
+            overflow-y: auto;
+            transition: background 0.3s;
+        }
+
+        body.dark .window-body {
+            background: #2d2d2d;
+        }
+
+        /* ===== ПОИСКОВАЯ СТРОКА ===== */
+        .search-box {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #03c75a;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+            background: white;
+            color: #333;
+        }
+
+        body.dark .search-box {
+            background: #3a3a3a;
+            color: #e0e0e0;
+            border-color: #028a4b;
+        }
+
+        .search-box:focus {
+            border-color: #028a4b;
+        }
+
+        .search-results {
+            margin-top: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .search-item {
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            font-size: 13px;
+            border-left: 3px solid #03c75a;
+        }
+
+        body.dark .search-item {
+            background: #3a3a3a;
+            border-left-color: #028a4b;
+        }
+
+        /* ===== ПОГОДА ===== */
+        .weather-info {
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .weather-temp {
+            font-size: 48px;
+            font-weight: 700;
+            color: #03c75a;
+        }
+
+        .weather-desc {
+            font-size: 18px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        body.dark .weather-desc {
+            color: #aaa;
+        }
+
+        .weather-detail {
+            font-size: 14px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        /* ===== НОВОСТИ ===== */
+        .news-item {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .news-item:hover {
+            background: #f8f9fa;
+        }
+
+        body.dark .news-item {
+            border-bottom-color: #444;
+        }
+
+        body.dark .news-item:hover {
+            background: #3a3a3a;
+        }
+
+        .news-time {
+            color: #999;
+            font-size: 11px;
+            margin-right: 10px;
+        }
+
+        /* ===== МУЗЫКА ===== */
+        .music-player {
+            text-align: center;
+        }
+
+        .music-player iframe {
+            width: 100%;
+            height: 200px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        .music-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .music-controls button {
+            background: #03c75a;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .music-controls button:hover {
+            background: #028a4b;
+        }
+
+        .music-controls button:active {
+            transform: scale(0.95);
+        }
+
+        .music-controls .now-playing {
+            background: none;
+            color: #333;
+            font-weight: 600;
+            padding: 8px 16px;
+            cursor: default;
+        }
+
+        body.dark .music-controls .now-playing {
+            color: #e0e0e0;
+        }
+
+        /* ===== ЗАМЕТКИ ===== */
+        .notes-area textarea {
+            width: 100%;
+            height: 200px;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            resize: vertical;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+            background: white;
+            color: #333;
+        }
+
+        body.dark .notes-area textarea {
+            background: #3a3a3a;
+            color: #e0e0e0;
+            border-color: #444;
+        }
+
+        .notes-area textarea:focus {
+            border-color: #03c75a;
+        }
+
+        .notes-area button {
+            margin-top: 10px;
+            background: #03c75a;
+            color: white;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .notes-area button:hover {
+            background: #028a4b;
+        }
+
+        /* ===== СЧЁТЧИК ОНЛАЙН ===== */
+        .online-counter {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(3, 199, 90, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #03c75a;
+            border: 1px solid rgba(3, 199, 90, 0.2);
+            z-index: 9999;
+            font-weight: 500;
+        }
+
+        body.dark .online-counter {
+            background: rgba(3, 199, 90, 0.1);
+            border-color: rgba(3, 199, 90, 0.15);
+            color: #66d48b;
+        }
+
+        /* ===== СКРОЛЛ ===== */
+        .window-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .window-body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .window-body::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        body.dark .window-body::-webkit-scrollbar-thumb {
+            background: #555;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 768px) {
+            .window {
+                min-width: 90% !important;
+                left: 5% !important;
+                top: 60px !important;
+                max-height: 80vh;
+            }
+
+            #taskbar {
+                padding: 0 10px;
+                height: 56px;
+                flex-wrap: wrap;
+            }
+
+            .logo {
+                font-size: 18px;
+                margin-right: 12px;
+            }
+
+            .taskbar-btn {
+                font-size: 11px;
+                padding: 4px 10px;
+            }
+
+            .taskbar-right {
+                gap: 6px;
+            }
+
+            .clock {
+                font-size: 11px;
+                padding: 2px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ВЕРХНЯЯ ПАНЕЛЬ ===== -->
+    <div id="taskbar">
+        <div class="logo">N<span>aver</span></div>
+        <button class="taskbar-btn" onclick="openWindow('search')">🔍 Поиск</button>
+        <button class="taskbar-btn" onclick="openWindow('weather')">🌤️ Погода</button>
+        <button class="taskbar-btn" onclick="openWindow('news')">📰 Новости</button>
+        <button class="taskbar-btn" onclick="openWindow('music')">🎵 BTS</button>
+        <button class="taskbar-btn" onclick="openWindow('notes')">📝 Заметки</button>
+        <div class="taskbar-right">
+            <button id="themeToggle" onclick="toggleTheme()">🌙</button>
+            <span class="clock" id="clock"></span>
+        </div>
+    </div>
+
+    <!-- ===== РАБОЧИЙ СТОЛ ===== -->
+    <div id="desktop"></div>
+
+    <!-- ===== СЧЁТЧИК ОНЛАЙН ===== -->
+    <div class="online-counter" id="onlineCounter">👥 Онлайн: 0</div>
+
+    <!-- ===== ШАБЛОНЫ ОКОН (скрыты) ===== -->
+
+    <!-- Поиск -->
+    <div class="window" id="window-search" style="width: 500px; left: 80px; top: 70px;">
+        <div class="window-header">
+            <span class="window-title">🔍 Поиск по Naver</span>
+            <div class="window-controls">
+                <button onclick="closeWindow('search')" class="close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <input class="search-box" id="searchInput" placeholder="Поиск по заметкам и словам..." oninput="handleSearch()">
+            <div class="search-results" id="searchResults">
+                <div style="color: #999; text-align: center; padding: 20px;">Введите запрос для поиска</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Погода -->
+    <div class="window" id="window-weather" style="width: 380px; left: 620px; top: 70px;">
+        <div class="window-header">
+            <span class="window-title">🌤️ Погода в Сеуле</span>
+            <div class="window-controls">
+                <button onclick="closeWindow('weather')" class="close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="weather-info" id="weatherInfo">
+                <div class="weather-temp">--°C</div>
+                <div class="weather-desc">Загрузка...</div>
+                <div class="weather-detail" id="weatherDetail"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Новости -->
+    <div class="window" id="window-news" style="width: 450px; left: 150px; top: 400px;">
+        <div class="window-header">
+            <span class="window-title">📰 Срочные новости</span>
+            <div class="window-controls">
+                <button onclick="closeWindow('news')" class="close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body" id="newsContainer">
+            <div style="color: #999; text-align: center; padding: 20px;">Новости загружаются...</div>
+        </div>
+    </div>
+
+    <!-- Музыка -->
+    <div class="window" id="window-music" style="width: 480px; left: 650px; top: 380px;">
+        <div class="window-header">
+            <span class="window-title">🎵 BTS PLAYER</span>
+            <div class="window-controls">
+                <button onclick="closeWindow('music')" class="close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="music-player">
+                <div id="musicPlayerContainer">
+                    <iframe id="musicIframe" src="https://www.youtube.com/embed/gdZLi9oWNZg?autoplay=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                </div>
+                <div class="music-controls">
+                    <span class="now-playing" id="nowPlaying">🎵 Dynamite</span>
+                    <button onclick="prevSong()">◀ Назад</button>
+                    <button onclick="nextSong()">Вперёд ▶</button>
+                    <button onclick="toggleAutoplay()" id="autoplayBtn">🔁 Авто</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Заметки -->
+    <div class="window" id="window-notes" style="width: 450px; left: 300px; top: 200px;">
+        <div class="window-header">
+            <span class="window-title">📝 Мои заметки</span>
+            <div class="window-controls">
+                <button onclick="closeWindow('notes')" class="close-btn">✕</button>
+            </div>
+        </div>
+        <div class="window-body">
+            <div class="notes-area">
+                <textarea id="notesTextarea" placeholder="Введите ваши заметки на корейском..."></textarea>
+                <button onclick="saveNotes()">💾 Сохранить заметки</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===================================================================
+        // ===== КОНФИГУРАЦИЯ =====
+        // ===================================================================
+
+        // BTS Плейлист (только BTS!)
+        const BTS_SONGS = [
+            { title: "Dynamite", videoId: "gdZLi9oWNZg" },
+            { title: "Butter", videoId: "WMweEpGlu_U" },
+            { title: "Permission to Dance", videoId: "CuklIb9d3fI" },
+            { title: "Boy With Luv", videoId: "Xa9LQ2EoX-s" },
+            { title: "FAKE LOVE", videoId: "7C2z4GqqS5E" },
+            { title: "Black Swan", videoId: "0lapF4DQPKQ" },
+            { title: "ON", videoId: "jHrF5TZ7Kkc" },
+            { title: "Life Goes On", videoId: "-5q5mZbe3V8" },
+            { title: "DNA", videoId: "MBdVXkSdhwU" },
+            { title: "MIC Drop", videoId: "kM6MlN_4a4I" },
+            { title: "IDOL", videoId: "Z1JY3eW4R2I" },
+            { title: "Spring Day", videoId: "x4bH2IYoDyg" }
+        ];
+
+        // Новости (корейские заголовки)
+        const NEWS_TITLES = [
+            "방탄소년단, 새로운 월드 투어 발표",
+            "서울 오늘 날씨, 오후에 비 예보",
+            "김치, 세계적인 슈퍼푸드로 인정",
+            "한국어 학습자 수 전 세계 1위",
+            "BTS, 빌보드 차트 50주 1위 기록",
+            "한국 영화, 칸 영화제 황금종려상 수상",
+            "떡볶이 가격, 10년 만에 1000원 인상",
+            "한국 경제, 코로나 이전 수준 회복",
+            "K-팝, 글로벌 음악 시장 점유율 10% 돌파",
+            "서울 지하철, 24시간 연장 운행 시작",
+            "한국어, 유엔 공식 언어 채택 논의",
+            "BTS 정국, 솔로 앨범 발매 예정",
+            "한국 관광객, 일본 여행 다시 증가",
+            "삼성전자, 신형 스마트폰 공개",
+            "한국 국가대표, 축구 월드컵 16강 진출"
+        ];
+
+        // ===================================================================
+        // ===== СОСТОЯНИЕ =====
+        // ===================================================================
+
+        let currentSongIndex = 0;
+        let isAutoplay = true;
+        let onlineCount = 145;
+        let theme = 'light';
+
+        // ===================================================================
+        // ===== ИНИЦИАЛИЗАЦИЯ =====
+        // ===================================================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Часы
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // Онлайн-счётчик
+            updateOnlineCounter();
+            setInterval(updateOnlineCounter, 5000);
+
+            // Загрузка сохранений
+            loadSavedState();
+
+            // Восстановление окон
+            restoreWindows();
+
+            // Получение погоды
+            fetchWeather();
+
+            // Обновление новостей
+            updateNews();
+
+            // Загрузка заметок
+            loadNotes();
+
+            // Обновление плеера
+            updateMusicPlayer();
+
+            // Автообновление новостей
+            setInterval(updateNews, 30000);
+
+            // Автообновление погоды
+            setInterval(fetchWeather, 600000); // 10 минут
+        });
+
+        // ===================================================================
+        // ===== ЧАСЫ =====
+        // ===================================================================
+
+        function updateClock() {
+            const now = new Date();
+            const str = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('clock').textContent = str;
+        }
+
+        // ===================================================================
+        // ===== ОНЛАЙН СЧЁТЧИК =====
+        // ===================================================================
+
+        function updateOnlineCounter() {
+            const delta = Math.floor(Math.random() * 5) - 2;
+            onlineCount = Math.max(80, Math.min(250, onlineCount + delta));
+            document.getElementById('onlineCounter').textContent = `👥 Онлайн: ${onlineCount}`;
+        }
+
+        // ===================================================================
+        // ===== ТЕМА =====
+        // ===================================================================
+
+        function toggleTheme() {
+            theme = theme === 'light' ? 'dark' : 'light';
+            document.body.classList.toggle('dark', theme === 'dark');
+            document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('naver-theme', theme);
+        }
+
+        function loadTheme() {
+            const saved = localStorage.getItem('naver-theme');
+            if (saved) {
+                theme = saved;
+                document.body.classList.toggle('dark', theme === 'dark');
+                document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+            }
+        }
+
+        // ===================================================================
+        // ===== ОКНА =====
+        // ===================================================================
+
+        function openWindow(id) {
+            const win = document.getElementById(`window-${id}`);
+            if (!win) return;
+            win.classList.add('active');
+            win.style.display = 'block';
+            win.style.zIndex = Date.now();
+            saveWindowState();
+        }
+
+        function closeWindow(id) {
+            const win = document.getElementById(`window-${id}`);
+            if (!win) return;
+            win.classList.remove('active');
+            win.style.display = 'none';
+            saveWindowState();
+        }
+
+        function toggleWindow(id) {
+            const win = document.getElementById(`window-${id}`);
+            if (!win) return;
+            if (win.classList.contains('active')) {
+                closeWindow(id);
+            } else {
+                openWindow(id);
+            }
+        }
+
+        // ===================================================================
+        // ===== ПЕРЕТАСКИВАНИЕ ОКОН =====
+        // ===================================================================
+
+        document.addEventListener('mousedown', (e) => {
+            const header = e.target.closest('.window-header');
+            if (!header) return;
+            const win = header.closest('.window');
+            if (!win || !win.classList.contains('active')) return;
+
+            win.style.zIndex = Date.now();
+
+            const rect = win.getBoundingClientRect();
+            const offsetX = e.clientX - rect.left;
+            const offsetY = e.clientY - rect.top;
+
+            function onMove(ev) {
+                let x = ev.clientX - offsetX;
+                let y = ev.clientY - offsetY;
+                // Ограничения по краям
+                const maxX = window.innerWidth - rect.width;
+                const maxY = window.innerHeight - rect.height - 48;
+                x = Math.max(0, Math.min(x, maxX));
+                y = Math.max(0, Math.min(y, maxY));
+                win.style.left = x + 'px';
+                win.style.top = y + 'px';
+                saveWindowState();
+            }
+
+            function onUp() {
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
+            }
+
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+        });
+
+        // ===================================================================
+        // ===== СОХРАНЕНИЕ СОСТОЯНИЯ ОКОН =====
+        // ===================================================================
+
+        function saveWindowState() {
+            const windows = {};
+            document.querySelectorAll('.window').forEach(win => {
+                const id = win.id.replace('window-', '');
+                const isActive = win.classList.contains('active');
+                windows[id] = {
+                    active: isActive,
+                    left: win.style.left || 'auto',
+                    top: win.style.top || 'auto',
+                    width: win.style.width || 'auto'
+                };
+            });
+            localStorage.setItem('naver-windows', JSON.stringify(windows));
+        }
+
+        function restoreWindows() {
+            const saved = localStorage.getItem('naver-windows');
+            if (!saved) return;
+            try {
+                const data = JSON.parse(saved);
+                Object.keys(data).forEach(id => {
+                    const win = document.getElementById(`window-${id}`);
+                    if (!win) return;
+                    const state = data[id];
+                    if (state.active) {
+                        win.style.display = 'block';
+                        win.classList.add('active');
+                    } else {
+                        win.style.display = 'none';
+                        win.classList.remove('active');
+                    }
+                    if (state.left && state.left !== 'auto') win.style.left = state.left;
+                    if (state.top && state.top !== 'auto') win.style.top = state.top;
+                    if (state.width && state.width !== 'auto') win.style.width = state.width;
+                });
+            } catch (e) {
+                console.log('Ошибка загрузки окон');
+            }
+        }
+
+        function loadSavedState() {
+            loadTheme();
+            // Загрузка позиции песни
+            const savedSong = localStorage.getItem('naver-current-song');
+            if (savedSong) {
+                const idx = parseInt(savedSong);
+                if (!isNaN(idx) && idx >= 0 && idx < BTS_SONGS.length) {
+                    currentSongIndex = idx;
+                }
+            }
+            const savedAutoplay = localStorage.getItem('naver-autoplay');
+            if (savedAutoplay !== null) {
+                isAutoplay = savedAutoplay === 'true';
+            }
+            updateAutoplayButton();
+        }
+
+        // ===================================================================
+        // ===== ПОИСК =====
+        // ===================================================================
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const results = document.getElementById('searchResults');
+
+            if (!query) {
+                results.innerHTML = '<div style="color: #999; text-align: center; padding: 20px;">Введите запрос для поиска</div>';
+                return;
+            }
+
+            let found = [];
+
+            // Поиск по заметкам
+            const notes = localStorage.getItem('naver-notes') || '';
+            if (notes.toLowerCase().includes(query)) {
+                found.push({ type: '📝 Заметки', text: notes.substring(0, 100) + (notes.length > 100 ? '...' : '') });
+            }
+
+            // Поиск по песням BTS
+            BTS_SONGS.forEach(song => {
+                if (song.title.toLowerCase().includes(query) || song.videoId.toLowerCase().includes(query)) {
+                    found.push({ type: '🎵 BTS', text: `${song.title}` });
+                }
+            });
+
+            // Поиск по новостям
+            NEWS_TITLES.forEach(news => {
+                if (news.toLowerCase().includes(query)) {
+                    found.push({ type: '📰 Новости', text: news });
+                }
+            });
+
+            if (found.length === 0) {
+                results.innerHTML = '<div style="color: #999; text-align: center; padding: 20px;">❌ Ничего не найдено</div>';
+            } else {
+                results.innerHTML = found.map(item =>
+                    `<div class="search-item"><strong>${item.type}</strong><br>${item.text}</div>`
+                ).join('');
+            }
+        }
+
+        // ===================================================================
+        // ===== ПОГОДА =====
+        // ===================================================================
+
+        async function fetchWeather() {
+            try {
+                const response = await fetch('https://wttr.in/Seoul?format=j1&lang=ko');
+                if (!response.ok) throw new Error('Ошибка загрузки погоды');
+                const data = await response.json();
+
+                const current = data.current_condition[0];
+                const temp = current.temp_C;
+                const desc = current.lang_ko[0].value;
+                const humidity = current.humidity;
+                const wind = current.windSpeed;
+
+                document.querySelector('#weatherInfo .weather-temp').textContent = `${temp}°C`;
+                document.querySelector('#weatherInfo .weather-desc').textContent = desc;
+                document.getElementById('weatherDetail').textContent = `💧 Влажность: ${humidity}% | 💨 Ветер: ${wind} км/ч`;
+            } catch (error) {
+                console.error('Ошибка погоды:', error);
+                document.querySelector('#weatherInfo .weather-temp').textContent = '🌧️';
+                document.querySelector('#weatherInfo .weather-desc').textContent = 'Не удалось загрузить погоду';
+            }
+        }
+
+        // ===================================================================
+        // ===== НОВОСТИ =====
+        // ===================================================================
+
+        function updateNews() {
+            const container = document.getElementById('newsContainer');
+            // Берём 5 случайных новостей
+            const shuffled = [...NEWS_TITLES].sort(() => Math.random() - 0.5);
+            const selected = shuffled.slice(0, 6);
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+
+            container.innerHTML = selected.map(news =>
+                `<div class="news-item">
+                    <span class="news-time">${timeStr}</span>
+                    ${news}
+                </div>`
+            ).join('');
+        }
+
+        // ===================================================================
+        // ===== МУЗЫКА (BTS) =====
+        // ===================================================================
+
+        function updateMusicPlayer() {
+            const song = BTS_SONGS[currentSongIndex];
+            const iframe = document.getElementById('musicIframe');
+            iframe.src = `https://www.youtube.com/embed/${song.videoId}?autoplay=0`;
+            document.getElementById('nowPlaying').textContent = `🎵 ${song.title}`;
+            localStorage.setItem('naver-current-song', currentSongIndex.toString());
+        }
+
+        function nextSong() {
+            currentSongIndex = (currentSongIndex + 1) % BTS_SONGS.length;
+            updateMusicPlayer();
+        }
+
+        function prevSong() {
+            currentSongIndex = (currentSongIndex - 1 + BTS_SONGS.length) % BTS_SONGS.length;
+            updateMusicPlayer();
+        }
+
+        function toggleAutoplay() {
+            isAutoplay = !isAutoplay;
+            localStorage.setItem('naver-autoplay', String(isAutoplay));
+            updateAutoplayButton();
+            if (isAutoplay) {
+                // При включении автоплея запускаем таймер на переключение
+                setupAutoplay();
+            }
+        }
+
+        function updateAutoplayButton() {
+            const btn = document.getElementById('autoplayBtn');
+            btn.textContent = isAutoplay ? '🔁 Авто' : '⏸️ Пауза';
+            if (isAutoplay) {
+                setupAutoplay();
+            }
+        }
+
+        let autoplayTimer = null;
+
+        function setupAutoplay() {
+            if (autoplayTimer) clearInterval(autoplayTimer);
+            if (!isAutoplay) return;
+            autoplayTimer = setInterval(() => {
+                // Переключаем песню каждые 4 минуты (как закончился трек)
+                nextSong();
+            }, 240000); // 4 минуты
+        }
+
+        // ===================================================================
+        // ===== ЗАМЕТКИ =====
+        // ===================================================================
+
+        function loadNotes() {
+            const saved = localStorage.getItem('naver-notes');
+            if (saved) {
+                document.getElementById('notesTextarea').value = saved;
+            }
+        }
+
+        function saveNotes() {
+            const text = document.getElementById('notesTextarea').value;
+            localStorage.setItem('naver-notes', text);
+            alert('✅ Заметки сохранены!');
+        }
+
+        // ===================================================================
+        // ===== КЛАВИАТУРНЫЕ ШОРТКАТЫ =====
+        // ===================================================================
+
+        document.addEventListener('keydown', (e) => {
+            // Ctrl+1..5 - открытие окон
+            if (e.ctrlKey && e.key >= '1' && e.key <= '5') {
+                e.preventDefault();
+                const windows = ['search', 'weather', 'news', 'music', 'notes'];
+                const id = windows[parseInt(e.key) - 1];
+                if (id) toggleWindow(id);
+            }
+            // Escape - закрыть все окна
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.window.active').forEach(win => {
+                    win.classList.remove('active');
+                    win.style.display = 'none';
+                });
+                saveWindowState();
+            }
+        });
+
+        // ===================================================================
+        // ===== ФИНАЛЬНАЯ ЗАГРУЗКА =====
+        // ===================================================================
+
+        // Загружаем тему до рендера
+        loadTheme();
+        // Запускаем автоплей после загрузки
+        setTimeout(() => {
+            setupAutoplay();
+        }, 1000);
+
+        console.log('🎉 Naver готов!');
+        console.log('🎵 BTS плеер загружен!');
+        console.log('📝 Заметки сохраняются автоматически!');
+        console.log('⌨️ Ctrl+1-5 для быстрого открытия окон');
+    </script>
+</body>
+</html>
